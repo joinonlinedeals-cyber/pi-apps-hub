@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pi Ecosystem Hub</title>
+  <!-- استدعاء مكتبة Pi SDK الرسمية -->
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <script>
+    Pi.init({ version: "2.0", sandbox: false });
+  </script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f4f1f8; color: #1f1633; }
+    header { background: #593b8b; color: #fff; padding: 20px; text-align: center; }
+    header h1 { margin: 0; font-size: 24px; }
+    header p { margin: 5px 0 0; opacity: 0.9; font-size: 14px; }
+    .container { max-width: 600px; margin: 20px auto; padding: 0 15px; }
+    .card { background: #fff; border-radius: 14px; padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    .btn { background: #f5a623; color: #1f1633; border: none; padding: 12px 20px; border-radius: 10px; font-weight: bold; font-size: 16px; cursor: pointer; width: 100%; margin-top: 10px; }
+    .btn-purple { background: #593b8b; color: #fff; }
+    input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+    .disclaimer { font-size: 12px; color: #666; text-align: center; margin-top: 30px; padding-bottom: 20px; }
+    #status { margin-top: 10px; font-weight: bold; color: #2e7d32; text-align: center; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 id="app-title">Pi Network Utility App</h1>
+  <p id="app-subtitle">Powered by Pi Ecosystem</p>
+</header>
+
+<div class="container">
+  <!-- بطاقة تسجيل الدخول بحساب Pi -->
+  <div class="card">
+    <h3>Pioneer Account</h3>
+    <p id="user-info">Connect your Pi wallet to unlock interactive features.</p>
+    <button class="btn btn-purple" onclick="loginWithPi()">Login with Pi Network</button>
+  </div>
+
+  <!-- بطاقة الأداة التفاعلية المتغيرة حسب الدومين -->
+  <div class="card" id="tool-card">
+    <h3 id="tool-title">Interactive Calculator</h3>
+    <p id="tool-desc">Enter your daily amount to calculate yearly Pi progress:</p>
+    <input type="number" id="calc-input" placeholder="Enter amount (e.g., 5)" oninput="calculate()" />
+    <p id="calc-result" style="font-weight:bold; color:#593b8b;"></p>
+  </div>
+
+  <!-- بطاقة الدفع بعملة Pi لتفعيل النشاط -->
+  <div class="card">
+    <h3 id="pro-title">Unlock Pro Features</h3>
+    <p id="pro-desc">Support the platform and unlock exclusive insights with a micro Pi payment.</p>
+    <button class="btn" onclick="payWithPi()">Pay 0.1 Pi to Unlock Pro</button>
+    <div id="status"></div>
+  </div>
+
+  <div class="disclaimer" id="app-disclaimer">
+    Independent Pi Network Community Application.
+  </div>
+</div>
+
+<script>
+  // قاعدة بيانات المحتوى لكل دومين من دوميناتك التسعة
+  const appsConfig = {
+    "utajir": {
+      title: "Utajir Wealth Hub",
+      subtitle: "Personal Wealth & Savings Tracker for Pi Pioneers",
+      toolTitle: "Daily Savings & Wealth Projector",
+      toolDesc: "Enter your daily savings target to see your annual accumulation:",
+      proTitle: "Pro Wealth Strategy Guide",
+      proDesc: "Unlock curated financial wisdom in English & Swahili for 0.1 Pi.",
+      disclaimer: "Utajir Wealth Hub — Financial Literacy Utility on Pi Network."
+    },
+    "kyan": {
+      title: "Kyan Market",
+      subtitle: "Middle East B2B & Local Merchants Directory",
+      toolTitle: "Pi Merchant Fee Estimator",
+      toolDesc: "Enter product price in Pi to estimate net merchant earnings:",
+      proTitle: "Feature Your Business Listing",
+      proDesc: "Boost your store visibility to Pi Pioneers for 0.1 Pi.",
+      disclaimer: "Kyan Market — Peer-to-Peer Commerce Hub."
+    },
+    "halfmilion": {
+      title: "Halfmilion Club",
+      subtitle: "Daily Habits & Milestone Challenge Tracker",
+      toolTitle: "Steps & Goal Milestone Calculator",
+      toolDesc: "Enter your daily steps or points toward the 500,000 goal:",
+      proTitle: "Unlock VIP Gold Pioneer Badge",
+      proDesc: "Join the elite leaderboard challenge for 0.05 Pi.",
+      disclaimer: "Halfmilion Club — Community Wellness & Habit Tracker."
+    },
+    "diriyah": {
+      title: "Diriyah Heritage Guide",
+      subtitle: "Unofficial Community Tourism & Cultural Hub",
+      toolTitle: "Trip Budget Planner (in Pi)",
+      toolDesc: "Enter estimated daily visitor spend to calculate total trip budget:",
+      proTitle: "1-Day Historic Walking Itinerary",
+      proDesc: "Unlock curated cultural spots & cafe guide for 0.1 Pi.",
+      disclaimer: "Disclaimer: Independent unofficial community guide for visitors."
+    },
+    "qiddiya": {
+      title: "Qiddiya Fan Hub",
+      subtitle: "Unofficial Entertainment & Event Community Guide",
+      toolTitle: "Group Trip Cost Splitter",
+      toolDesc: "Enter total entertainment budget to estimate group share:",
+      proTitle: "VIP Fan Event Checklist",
+      proDesc: "Unlock custom trip planner checklist for 0.05 Pi.",
+      disclaimer: "Disclaimer: Independent unofficial fan hub."
+    },
+    "notion": {
+      title: "Pi Notes & Templates",
+      subtitle: "Fast Productivity & Workspace Templates Hub",
+      toolTitle: "Daily Task Productivity Score",
+      toolDesc: "Enter completed tasks today to calculate weekly momentum:",
+      proTitle: "Unlock Business & Study Templates",
+      proDesc: "Access ready-to-use workspace templates for 0.1 Pi.",
+      disclaimer: "Disclaimer: Independent productivity utility for Pi Pioneers."
+    },
+    "evest": {
+      title: "Crypto Sim Academy",
+      subtitle: "Educational Paper-Trading & Market Learning Hub",
+      toolTitle: "Virtual Portfolio Growth Simulator",
+      toolDesc: "Enter virtual demo points to simulate 10% weekly compounding:",
+      proTitle: "Chart Patterns Mini-Course",
+      proDesc: "Unlock educational technical analysis lessons for 0.1 Pi.",
+      disclaimer: "Disclaimer: Educational simulator only. No real financial brokerage."
+    },
+    "sticpay": {
+      title: "Pi Bill Splitter",
+      subtitle: "Easy Group Expense Calculator for Pi Friends",
+      toolTitle: "Quick Bill & Tip Calculator",
+      toolDesc: "Enter total bill amount to calculate 10% service & split:",
+      proTitle: "Unlock Unlimited Group History",
+      proDesc: "Support this utility app with 0.05 Pi.",
+      disclaimer: "Disclaimer: Independent peer-to-peer calculation utility."
+    },
+    "alj": {
+      title: "AutoCare & Parts Hub",
+      subtitle: "Car Maintenance Logbook & Accessories Board",
+      toolTitle: "Oil Change & Service Interval Estimator",
+      toolDesc: "Enter daily driving km to estimate next service in days:",
+      proTitle: "Highlight Car Accessory Ad",
+      proDesc: "Feature your peer-to-peer listing at the top for 0.1 Pi.",
+      disclaimer: "Disclaimer: Independent community automotive tracker."
+    }
+  };
+
+  // اكتشاف الدومين تلقائياً من الرابط
+  const host = window.location.hostname.toLowerCase();
+  const params = new URLSearchParams(window.location.search);
+  const appKey = params.get("app") || Object.keys(appsConfig).find(k => host.includes(k)) || "utajir";
+  const currentApp = appsConfig[appKey];
+
+  document.title = currentApp.title;
+  document.getElementById("app-title").innerText = currentApp.title;
+  document.getElementById("app-subtitle").innerText = currentApp.subtitle;
+  document.getElementById("tool-title").innerText = currentApp.toolTitle;
+  document.getElementById("tool-desc").innerText = currentApp.toolDesc;
+  document.getElementById("pro-title").innerText = currentApp.proTitle;
+  document.getElementById("pro-desc").innerText = currentApp.proDesc;
+  document.getElementById("app-disclaimer").innerText = currentApp.disclaimer;
+
+  function calculate() {
+    const val = parseFloat(document.getElementById("calc-input").value) || 0;
+    document.getElementById("calc-result").innerText = "Projected Annual / Total Output: " + (val * 365).toLocaleString();
+  }
+
+  // دالة تسجيل الدخول عبر Pi SDK
+  async function loginWithPi() {
+    try {
+      const scopes = ['username', 'payments'];
+      const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
+      document.getElementById("user-info").innerText = "Welcome, Pioneer @" + auth.user.username + "!";
+    } catch (err) {
+      document.getElementById("user-info").innerText = "Please open inside Pi Browser to login.";
+    }
+  }
+
+  function onIncompletePaymentFound(payment) {
+    console.log("Incomplete payment:", payment);
+  }
+
+  // دالة الدفع عبر Pi SDK
+  function payWithPi() {
+    document.getElementById("status").innerText = "Initializing Pi Payment...";
+    Pi.createPayment({
+      amount: 0.1,
+      memo: "Unlock Pro in " + currentApp.title,
+      metadata: { app: appKey }
+    }, {
+      onReadyForServerApproval: function(paymentId) {
+        document.getElementById("status").innerText = "Payment Created (ID: " + paymentId + ").";
+      },
+      onReadyForServerCompletion: function(paymentId, txid) {
+        document.getElementById("status").innerText = "Success! Pro features unlocked.";
+      },
+      onCancel: function(paymentId) {
+        document.getElementById("status").innerText = "Payment cancelled.";
+      },
+      onError: function(error, payment) {
+        document.getElementById("status").innerText = "Open in Pi Browser to complete payment.";
+      }
+    });
+  }
+</script>
+</body>
+</html>
